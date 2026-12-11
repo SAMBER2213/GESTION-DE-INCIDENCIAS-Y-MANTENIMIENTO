@@ -4,7 +4,7 @@
 - **Fecha:** 2026-11-26
 
 ## Contexto
-En el entorno local hay nueve contenedores que atienden peticiones. Si cada uno publicara su propio puerto, el equipo tendría que recordar una lista de puertos y no habría un solo lugar donde se vea qué servicios están activos. Además, cada microservicio debe poder probarse por separado, y hay que comprobar de forma automática si un servicio está vivo y si llega a su base de datos.
+En el entorno local hay ocho contenedores que atienden peticiones. Si cada uno publicara su propio puerto, el equipo tendría que recordar una lista de puertos y no habría un solo lugar donde se vea qué servicios están activos. Además, cada microservicio debe poder probarse por separado, y hay que comprobar de forma automática si un servicio está vivo y si llega a su base de datos.
 
 ## Decisión
 - **Traefik** (proxy inverso) es el único contenedor que publica puertos al equipo: `9080` para todas las peticiones y `8081` para su panel de monitoreo. Descubre los servicios por las etiquetas (`labels`) definidas en el `docker-compose.yml`.

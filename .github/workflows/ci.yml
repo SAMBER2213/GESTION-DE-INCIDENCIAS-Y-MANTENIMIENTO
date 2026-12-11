@@ -12,29 +12,8 @@ jobs:
       - name: Descargar el codigo
         uses: actions/checkout@v4
 
-      - name: Preparar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Verificar la sintaxis de los servicios Node.js
-        run: |
-          for servicio in api-bff ms-usuarios ms-incidencias; do
-            echo "Verificando $servicio"
-            (cd services/$servicio && npm install --no-audit --no-fund && npm test)
-          done
-
-      - name: Preparar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Probar los servicios Python (FastAPI)
-        run: |
-          for servicio in ms-proveedores ms-finanzas ms-comunicaciones; do
-            echo "Probando $servicio"
-            (cd services/$servicio && pip install -q -r requirements-dev.txt && pytest -q)
-          done
+      - name: Clonar los repositorios de los servicios
+        run: bash scripts/clonar-servicios.sh
 
       - name: Validar docker-compose.yml
         run: docker compose config -q

@@ -13,6 +13,12 @@ docker compose version
 
 Recomendado: Visual Studio Code con las extensiones *Docker*, *Dev Containers* y *REST Client*. En Windows se trabaja desde una terminal de WSL (Ubuntu) con Docker Desktop.
 
+## Repositorios
+
+Cada servicio tiene su propio repositorio y este repositorio hace de sombrilla (ADR-0014). No hace falta clonar los servicios a mano: `make start` ejecuta `scripts/clonar-servicios.sh`, que clona (o actualiza) los seis repositorios dentro de `services/`. Para usar otra rama de los servicios: `RAMA=mi-rama make start`.
+
+Para probar un servicio solo, se clona su repositorio y se ejecuta `docker compose up -d --build` en su carpeta.
+
 ## Levantar el sistema
 
 ```bash

@@ -11,7 +11,7 @@ Definen las tecnologías, herramientas y restricciones con las que se construye 
 | RT-03 | Base de datos | Se utiliza MongoDB como base de datos, alojada en MongoDB Atlas, con una base de datos lógica por microservicio dentro de un mismo clúster (ADR-0006). |
 | RT-04 | Base de datos | El acceso a MongoDB se realiza mediante Mongoose en los servicios Node.js y Motor en los servicios Python. Pydantic valida los datos de entrada y salida en Python. Cada servicio define los modelos de sus entidades: Usuario, Incidencia, Proveedor, OrdenServicio, Gasto, Presupuesto, Aviso y Notificacion. |
 | RT-05 | Despliegue | Cada microservicio y la capa API se despliegan como servicios independientes en Render, conectados al repositorio de GitHub. |
-| RT-06 | Control de versiones | El código y la documentación se alojan en un único repositorio de GitHub. |
+| RT-06 | Control de versiones | El código de cada servicio se aloja en su propio repositorio de GitHub; la documentación, el frontend y el entorno completo, en un repositorio sombrilla (ADR-0014). |
 
 ## Arquitectura
 
