@@ -1,0 +1,31 @@
+@startuml
+title DS-04 - Consultar y filtrar incidencias
+
+actor Usuario
+boundary "paginas/incidencias.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+database "incidencias_db / MongoDB" as BD
+
+Usuario -> UI : Abrir listado y aplicar filtros
+UI -> APIJS : Solicitar incidencias
+APIJS -> BFF : GET /api/incidencias
+BFF -> BFF : Verificar token y rol
+
+alt Usuario residente
+    BFF -> MSI : GET /incidencias?reportado_por={usuario_id}
+else Usuario tecnico
+    BFF -> MSI : GET /incidencias?tecnico_id={usuario_id}
+else Usuario administrador
+    BFF -> MSI : GET /incidencias con filtros
+end
+
+MSI -> BD : Buscar incidencias
+BD --> MSI : Lista de incidencias
+MSI --> BFF : Resultados
+BFF --> APIJS : Resultados autorizados
+APIJS --> UI : Entregar listado
+UI --> Usuario : Mostrar incidencias y estados
+
+@enduml

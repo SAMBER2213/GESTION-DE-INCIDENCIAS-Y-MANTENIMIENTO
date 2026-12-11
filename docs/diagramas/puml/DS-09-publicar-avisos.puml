@@ -1,0 +1,42 @@
+@startuml
+title DS-09 - Publicar avisos y consultar notificaciones
+
+actor Administrador
+actor Residente
+boundary "paginas/avisos.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-comunicaciones" as MSC
+database "comunicaciones_db / MongoDB" as BD
+participant "ms-usuarios" as MSU
+
+Administrador -> UI : Redactar y publicar aviso
+UI -> APIJS : Enviar aviso
+APIJS -> BFF : POST /api/avisos
+BFF -> BFF : Verificar token y rol Administrador
+BFF -> MSC : POST /avisos
+MSC -> BD : Guardar aviso
+BD --> MSC : Aviso creado
+MSC --> BFF : Aviso creado
+BFF --> APIJS : Confirmacion de publicacion
+APIJS --> UI : Mostrar confirmacion
+UI --> Administrador : Aviso publicado
+
+BFF -> MSU : GET /usuarios?rol=Residente&activo=true
+MSU --> BFF : Correos de los residentes
+BFF ->> MSC : POST /notificaciones (sin esperar respuesta)
+MSC -> BD : Registrar cada envio y su resultado
+
+Residente -> UI : Consultar avisos
+UI -> APIJS : Solicitar listado
+APIJS -> BFF : GET /api/avisos
+BFF -> BFF : Verificar token
+BFF -> MSC : GET /avisos
+MSC -> BD : Buscar avisos vigentes
+BD --> MSC : Lista de avisos
+MSC --> BFF : Avisos disponibles
+BFF --> APIJS : Avisos disponibles
+APIJS --> UI : Entregar listado
+UI --> Residente : Mostrar avisos
+
+@enduml

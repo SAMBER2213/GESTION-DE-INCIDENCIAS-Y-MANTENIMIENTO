@@ -1,0 +1,25 @@
+@startuml
+title Context Map - Gestión de Incidencias y Mantenimiento
+
+skinparam rectangle {
+  RoundCorner 15
+}
+
+rectangle "Identidad y Acceso\n(ms-usuarios)" as ID
+rectangle "Gestión de Incidencias\n(ms-incidencias)" as INC
+rectangle "Proveedores y Contratistas\n(ms-proveedores)" as PRV
+rectangle "Finanzas y Presupuesto\n(ms-finanzas)" as FIN
+rectangle "Comunicación y Avisos\n(ms-comunicaciones)" as COM
+rectangle "Capa API\n(api-bff)" as API
+
+ID --> INC : OHS / Conformist (JWT)
+ID --> PRV : OHS / Conformist (JWT)
+ID --> FIN : OHS / Conformist (JWT)
+ID --> COM : OHS / Conformist (JWT)
+INC --> FIN : Customer-Supplier (incidencia_id)
+INC .. PRV : solo ids (incidencia_id, tecnico_id)
+INC --> COM : ACL (destinatario)
+FIN --> API : OHS (lecturas)
+INC --> API : OHS (lecturas)
+API ..> COM : orquesta notificaciones
+@enduml

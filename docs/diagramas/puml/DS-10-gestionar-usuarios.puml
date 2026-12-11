@@ -1,0 +1,37 @@
+@startuml
+title DS-10 - Gestionar usuarios y roles
+
+actor Administrador
+boundary "Interfaz web" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-usuarios" as MSU
+database "usuarios_db / MongoDB" as BD
+
+Administrador -> UI : Crear, editar o desactivar usuario
+UI -> APIJS : Enviar operacion y datos
+APIJS -> BFF : Solicitud de gestion de usuarios
+BFF -> BFF : Verificar token y rol Administrador
+
+alt Administrador autorizado
+    alt Crear usuario
+        BFF -> MSU : POST /usuarios
+        MSU -> BD : Guardar usuario con contraseña cifrada
+    else Editar usuario o rol
+        BFF -> MSU : PUT /usuarios/{id}
+        MSU -> BD : Actualizar usuario
+    else Desactivar usuario
+        BFF -> MSU : PATCH /usuarios/{id}/desactivar
+        MSU -> BD : Cambiar estado a inactivo
+    end
+    BD --> MSU : Resultado de operacion
+    MSU --> BFF : Confirmacion
+    BFF --> APIJS : Confirmacion
+else Acceso denegado
+    BFF --> APIJS : 403 Error de permisos
+end
+
+APIJS --> UI : Mostrar resultado
+UI --> Administrador : Confirmar o mostrar error
+
+@enduml
