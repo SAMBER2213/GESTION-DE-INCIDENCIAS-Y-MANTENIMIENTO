@@ -27,7 +27,7 @@ La primera vez descarga las imágenes y puede tardar unos minutos. Si no se tien
 make ps
 ```
 
-Deben aparecer nueve contenedores: `traefik`, `mongo`, `redis`, `api-bff` y los cinco microservicios, con el estado `healthy`.
+Deben aparecer ocho contenedores: `traefik`, `mongo`, `api-bff` y los cinco microservicios, con el estado `healthy`.
 
 ## Servicios, tecnologías y rutas
 
@@ -40,7 +40,6 @@ Deben aparecer nueve contenedores: `traefik`, `mongo`, `redis`, `api-bff` y los 
 | `ms-finanzas` | Python 3.12 y FastAPI | MongoDB (`finanzas_db`) | 3004 | `http://localhost:9080/ms-finanzas/...` |
 | `ms-comunicaciones` | Python 3.12 y FastAPI | MongoDB (`comunicaciones_db`) | 3005 | `http://localhost:9080/ms-comunicaciones/...` |
 
-> **Estado de la rama:** esta tabla refleja el stack acordado en ADR-0012. El código y el Compose actuales aún usan Node.js en `ms-proveedores` y `ms-finanzas`, y Flask/Redis en `ms-comunicaciones`; esos servicios deben migrarse antes de que la ejecución Docker coincida con esta documentación.
 
 Panel de Traefik (rutas y servicios activos): `http://localhost:8081`.
 
@@ -127,7 +126,7 @@ Cada servicio incluye un `.env.example` con las variables que usa. Los archivos 
 | Igual en el computador y en la nube | Mismos `Dockerfile`; la producción usa Render y Atlas | Parcial |
 | Tecnologías variadas, sin exceso | Dos lenguajes y dos motores de datos (ADR-0012) | Cumplido |
 | Trabajar en un servicio o en varios | `docker-compose.yml` por servicio y uno general | Cumplido |
-| Bases de datos locales | Contenedores `mongo` y `redis` con volúmenes | Cumplido |
+| Bases de datos locales | Contenedor `mongo` con volumen | Cumplido |
 | Datos y estructura en archivos | `seed.json` por servicio | Cumplido |
 | Pruebas automáticas | Verificación de sintaxis y `scripts/probar.sh` en cada Pull Request | Parcial |
 | Ramas y revisión de Pull Request | Flujo descrito arriba | Cumplido |

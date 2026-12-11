@@ -1,0 +1,10 @@
+{
+  "nombre": "ms-comunicaciones",
+  "puerto": 3005,
+  "recurso": "avisos",
+  "baseDeDatos": "comunicaciones_db",
+  "camposRequeridos": [
+    "titulo",
+    "contenido"
+  ]
+}

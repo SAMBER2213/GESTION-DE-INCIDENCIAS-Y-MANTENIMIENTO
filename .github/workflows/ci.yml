@@ -19,13 +19,22 @@ jobs:
 
       - name: Verificar la sintaxis de los servicios Node.js
         run: |
-          for servicio in api-bff ms-usuarios ms-incidencias ms-proveedores ms-finanzas; do
+          for servicio in api-bff ms-usuarios ms-incidencias; do
             echo "Verificando $servicio"
             (cd services/$servicio && npm install --no-audit --no-fund && npm test)
           done
 
-      - name: Verificar la sintaxis de ms-comunicaciones (Python)
-        run: python -m py_compile services/ms-comunicaciones/app.py
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Probar los servicios Python (FastAPI)
+        run: |
+          for servicio in ms-proveedores ms-finanzas ms-comunicaciones; do
+            echo "Probando $servicio"
+            (cd services/$servicio && pip install -q -r requirements-dev.txt && pytest -q)
+          done
 
       - name: Validar docker-compose.yml
         run: docker compose config -q

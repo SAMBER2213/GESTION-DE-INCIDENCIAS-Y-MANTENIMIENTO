@@ -65,7 +65,7 @@ Content-Type: application/json
   "monto": 42000
 }
 
-### ms-comunicaciones (Python y Redis): listar y publicar un aviso (A-15)
+### ms-comunicaciones (Python y MongoDB): listar y publicar un aviso (A-15)
 GET http://localhost:9080/ms-comunicaciones/avisos
 
 ###
@@ -74,7 +74,7 @@ Content-Type: application/json
 
 {
   "titulo": "Reunion de copropietarios",
-  "mensaje": "El jueves a las 7 p. m. en el salon comunal",
+  "contenido": "El jueves a las 7 p. m. en el salon comunal",
   "fecha_inicio": "2026-12-03",
   "fecha_fin": "2026-12-03"
 }

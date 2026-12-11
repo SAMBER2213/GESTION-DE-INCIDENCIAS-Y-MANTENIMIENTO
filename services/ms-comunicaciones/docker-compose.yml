@@ -1,29 +1,30 @@
-# Entorno aislado de ms-comunicaciones: solo este servicio y su base de datos Redis.
+# Entorno aislado de ms-comunicaciones: solo este servicio y su base de datos.
 # Uso: docker compose up -d --build   (desde esta carpeta)
 name: ms-comunicaciones-solo
 
 services:
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+  mongo:
+    image: mongo:7
     volumes:
-      - redis_data:/data
+      - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 12
+      start_period: 10s
 
   ms-comunicaciones:
     build: .
     environment:
-      REDIS_URL: redis://redis:6379/0
+      PORT: "3005"
+      MONGODB_URI: mongodb://mongo:27017/comunicaciones_db
     ports:
       - "5005:3005"
     depends_on:
-      redis:
+      mongo:
         condition: service_healthy
     restart: unless-stopped
 
 volumes:
-  redis_data:
+  mongo_data:
