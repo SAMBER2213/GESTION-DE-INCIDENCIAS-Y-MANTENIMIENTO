@@ -12,20 +12,8 @@ jobs:
       - name: Descargar el codigo
         uses: actions/checkout@v4
 
-      - name: Preparar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Verificar la sintaxis de los servicios Node.js
-        run: |
-          for servicio in api-bff ms-usuarios ms-incidencias ms-proveedores ms-finanzas; do
-            echo "Verificando $servicio"
-            (cd services/$servicio && npm install --no-audit --no-fund && npm test)
-          done
-
-      - name: Verificar la sintaxis de ms-comunicaciones (Python)
-        run: python -m py_compile services/ms-comunicaciones/app.py
+      - name: Clonar los repositorios de los servicios
+        run: bash scripts/clonar-servicios.sh
 
       - name: Validar docker-compose.yml
         run: docker compose config -q

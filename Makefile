@@ -1,13 +1,19 @@
 # Comandos comunes. Uso: make <comando>
-.PHONY: start stop build logs ps probar limpiar
+.PHONY: clonar actualizar start stop build logs ps probar limpiar
 
-start: ## Construye y levanta todo el entorno
+clonar: ## Clona los repositorios de los servicios dentro de services/
+	bash scripts/clonar-servicios.sh
+
+actualizar: ## Trae los ultimos cambios de los repositorios de los servicios
+	bash scripts/clonar-servicios.sh
+
+start: clonar ## Clona los servicios, construye y levanta todo el entorno
 	docker compose up -d --build
 
 stop: ## Baja los contenedores (conserva los datos)
 	docker compose down
 
-build: ## Reconstruye las imagenes sin usar cache
+build: clonar ## Reconstruye las imagenes sin usar cache
 	docker compose build --no-cache
 
 logs: ## Muestra los registros de todos los servicios

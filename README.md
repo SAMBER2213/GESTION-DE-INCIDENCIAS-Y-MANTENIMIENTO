@@ -24,6 +24,33 @@ El sistema se compone de cinco microservicios, uno por contexto de negocio, y un
 
 Cada microservicio tiene una base lógica propia en MongoDB. Los servicios se comunican por REST/JSON solo a través de `api-bff`; no se llaman entre sí. Más detalle en [Event Storming](docs/EventStorming/event-storming.md) y en los [ADR](docs/adr/).
 
+## Repositorios
+
+El proyecto se organiza en siete repositorios de GitHub (ADR-0014): uno por servicio y este, que hace de sombrilla.
+
+| Repositorio | Tecnología |
+|-------------|------------|
+| [`GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO`](https://github.com/SAMBER2213/GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO) (sombrilla) | Documentación, frontend y entorno completo |
+| [`api-bff`](https://github.com/SAMBER2213/api-bff) | Node.js + Express |
+| [`ms-usuarios`](https://github.com/SAMBER2213/ms-usuarios) | Node.js + Express |
+| [`ms-incidencias`](https://github.com/SAMBER2213/ms-incidencias) | Node.js + Express |
+| [`ms-proveedores`](https://github.com/SAMBER2213/ms-proveedores) | Python + FastAPI |
+| [`ms-finanzas`](https://github.com/SAMBER2213/ms-finanzas) | Python + FastAPI |
+| [`ms-comunicaciones`](https://github.com/SAMBER2213/ms-comunicaciones) | Python + FastAPI |
+
+## Cómo ejecutarlo
+
+Se necesita Docker con Docker Compose, Git y `make`. Con un solo comando se clonan los servicios y se levanta todo:
+
+```bash
+git clone https://github.com/SAMBER2213/GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO.git
+cd GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO
+make start
+make probar
+```
+
+Cada servicio también se puede probar solo, desde su repositorio, con `docker compose up -d --build`. Más detalle en [Entorno de desarrollo](docs/entorno-de-desarrollo.md).
+
 ## Tecnologías
 
 - **Frontend:** HTML, CSS y JavaScript
@@ -35,7 +62,9 @@ Cada microservicio tiene una base lógica propia en MongoDB. Los servicios se co
 ## Estructura del repositorio
 
 - `docs/`: descripción, requerimientos, ADRs, Event Storming, diagramas de secuencia y queries/actions
-- `services/`: capa API y microservicios Node.js/Python, una carpeta por servicio
+- `services/`: carpeta donde `make start` clona los repositorios de los servicios (no se versiona aquí)
+- `scripts/`: clonado de los servicios y pruebas del entorno
+- `docs/openapi/`: contratos OpenAPI de todos los servicios
 - `frontend/`: páginas y estilos
 - `docker-compose.yml`: entorno local con Docker Compose
 

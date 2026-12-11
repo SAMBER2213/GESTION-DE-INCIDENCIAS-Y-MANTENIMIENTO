@@ -11,6 +11,10 @@ Cada archivo describe con el estándar OpenAPI 3.0 los endpoints de un servicio:
 | [`ms-finanzas.yaml`](ms-finanzas.yaml) | Finanzas y Presupuesto | 3004 |
 | [`ms-comunicaciones.yaml`](ms-comunicaciones.yaml) | Comunicación y Avisos | 3005 |
 
+## Dónde viven
+
+Cada servicio también publica su contrato como `openapi.yaml` en la raíz de su repositorio (ADR-0014). Los archivos de esta carpeta son la copia consolidada en la sombrilla; ambas versiones deben mantenerse iguales.
+
 ## Cómo verlos
 
 - En VS Code, con la extensión "OpenAPI (Swagger) Editor".

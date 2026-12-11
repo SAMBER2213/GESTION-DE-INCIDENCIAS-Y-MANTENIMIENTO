@@ -4,3 +4,7 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Los servicios viven en sus propios repositorios y se clonan aqui (ADR-0014)
+services/*/
+!services/README.md
