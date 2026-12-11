@@ -1,0 +1,65 @@
+@startuml
+title DS-13 - Registro de incidencia con requerimientos funcionales y no funcionales
+skinparam maxMessageSize 150
+
+actor "Residente" as Residente
+participant "Frontend\n(HTML/JS)" as FE
+participant "api-bff" as BFF
+participant "ms-incidencias" as MSI
+participant "Servicio de imagenes\n(Cloudinary)" as Cloud
+database "incidencias_db\n(MongoDB Atlas)" as DB
+participant "ms-comunicaciones\n(Nodemailer)" as Mail
+
+== Autenticacion y envio ==
+
+Residente -> FE: Llena formulario (titulo, descripcion, tipo, prioridad) y adjunta fotos (RF-01, RF-02)
+activate FE
+
+FE -> BFF: POST /api/incidencias\nHeaders: Bearer JWT\nBody: FormData
+activate BFF
+
+== Capa de seguridad ==
+
+alt Validacion de acceso
+    BFF -> BFF: Verifica firma del token JWT (RNF-04)
+    BFF -> BFF: Verifica rol de usuario == 'Residente' (RNF-05)
+else Token invalido o rol no autorizado
+    BFF --> FE: 401 Unauthorized / 403 Forbidden
+    FE --> Residente: Muestra mensaje de error
+end
+
+== Procesamiento en el microservicio ==
+
+BFF -> MSI: POST /incidencias (datos y fotos)
+activate MSI
+MSI -> MSI: Valida datos del formulario (RNF-08)
+MSI -> MSI: Procesa fotos en memoria con multer (RT-14)
+MSI -> Cloud: Sube fotos de la incidencia (RT-15)
+activate Cloud
+Cloud --> MSI: Retorna URLs seguras de las imagenes
+deactivate Cloud
+
+== Persistencia de datos ==
+
+MSI -> DB: Guarda documento de Incidencia con las URLs (RT-04)
+activate DB
+DB --> MSI: Confirmacion de registro exitoso
+deactivate DB
+
+MSI --> BFF: Incidencia creada
+deactivate MSI
+
+== Eventos asincronos y respuesta ==
+
+BFF ->> Mail: Pide notificar al Administrador de la nueva incidencia (RF-03, RT-16)
+activate Mail
+Mail --> BFF: (Proceso en segundo plano)
+deactivate Mail
+
+BFF --> FE: 201 Created (Registro exitoso)
+deactivate BFF
+
+FE --> Residente: Muestra mensaje de exito y limpia formulario
+deactivate FE
+
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title DS-11 - Registrar gastos y presupuesto
+
+actor Administrador
+boundary "Interfaz web" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+participant "ms-finanzas" as MSF
+database "finanzas_db / MongoDB" as BD
+
+Administrador -> UI : Registrar gasto de reparacion
+UI -> APIJS : Enviar incidencia, concepto, valor y fecha
+APIJS -> BFF : POST /api/gastos
+BFF -> BFF : Verificar token y rol Administrador
+BFF -> MSI : GET /incidencias/{incidencia_id}
+MSI --> BFF : Incidencia o error 404
+
+alt Incidencia existente
+    BFF -> MSF : POST /gastos
+    MSF -> MSF : Validar datos
+    alt Datos validos
+        MSF -> BD : Guardar gasto
+        BD --> MSF : Gasto registrado
+        MSF --> BFF : Confirmacion
+        BFF --> APIJS : 201 Gasto registrado
+    else Datos invalidos
+        MSF --> BFF : Errores de validacion
+        BFF --> APIJS : 400 Errores de validacion
+    else ms-finanzas no disponible
+        BFF --> APIJS : 503 Servicio de finanzas no disponible
+        opt El gasto era parte del cierre de una incidencia (DS-05)
+            BFF -> MSI : POST /incidencias/{incidencia_id}/reapertura (compensacion)
+            MSI --> BFF : Incidencia reabierta
+        end
+    end
+else Incidencia inexistente
+    BFF --> APIJS : 404 Incidencia no encontrada
+end
+
+APIJS --> UI : Mostrar resultado
+UI --> Administrador : Confirmar registro
+
+opt Definir presupuesto anual
+    Administrador -> UI : Ingresar año y monto
+    UI -> APIJS : Enviar presupuesto
+    APIJS -> BFF : PUT /api/presupuestos/{anio}
+    BFF -> MSF : PUT /presupuestos/{anio}
+    MSF -> BD : Guardar presupuesto vigente y conservar el anterior como historico
+    BD --> MSF : Presupuesto guardado
+    MSF --> BFF : Confirmacion
+    BFF --> APIJS : Confirmacion
+    APIJS --> UI : Mostrar confirmacion
+end
+
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+title DS-07 - Crear orden de servicio
+
+actor Administrador
+boundary "paginas/proveedores.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+participant "ms-proveedores" as MSP
+database "proveedores_db / MongoDB" as BD
+
+Administrador -> UI : Registrar orden y responsable
+UI -> APIJS : Enviar datos de la orden
+APIJS -> BFF : POST /api/ordenes-servicio
+BFF -> BFF : Verificar token y rol Administrador
+
+opt La orden se asocia a una incidencia
+    BFF -> MSI : GET /incidencias/{incidencia_id}
+    MSI --> BFF : Incidencia o error 404
+end
+
+alt Incidencia valida o sin incidencia asociada
+    BFF -> MSP : POST /ordenes-servicio
+    MSP -> BD : Verificar proveedor y documentos ARL y EPS
+    BD --> MSP : Estado de los documentos
+    alt Proveedor valido y documentos vigentes
+        MSP -> BD : Guardar orden de servicio
+        BD --> MSP : Orden creada
+        MSP --> BFF : Orden creada (orden_id) (Saga, paso 1)
+        opt La orden se asocia a una incidencia
+            BFF -> MSI : PUT /incidencias/{incidencia_id}/asignacion (paso 2)
+            alt Incidencia actualizada
+                MSI --> BFF : Confirmacion
+                BFF --> APIJS : 201 Orden creada
+            else Falla la actualizacion de la incidencia
+                MSI --> BFF : Error
+                BFF -> MSP : PUT /ordenes-servicio/{orden_id}/cancelacion (compensacion)
+                MSP --> BFF : Orden cancelada
+                BFF --> APIJS : 409 No se pudo asociar la orden
+            end
+        else Orden sin incidencia
+            BFF --> APIJS : 201 Orden creada
+        end
+    else Documentos faltantes o vencidos
+        MSP --> BFF : Rechazar creacion
+        BFF --> APIJS : 422 Documentos no vigentes
+    end
+else Incidencia inexistente
+    BFF --> APIJS : 404 Incidencia no encontrada
+end
+
+APIJS --> UI : Mostrar resultado
+UI --> Administrador : Confirmar o corregir datos
+
+@enduml

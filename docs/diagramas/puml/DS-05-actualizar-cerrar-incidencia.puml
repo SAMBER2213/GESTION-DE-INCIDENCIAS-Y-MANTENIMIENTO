@@ -1,0 +1,61 @@
+@startuml
+title DS-05 - Actualizar y cerrar incidencia
+
+actor Tecnico
+boundary "paginas/incidencias.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+participant "ms-finanzas" as MSF
+database "incidencias_db / MongoDB" as BD
+participant "Servicio de imagenes" as IMG
+
+Tecnico -> UI : Seleccionar incidencia asignada
+UI -> APIJS : Enviar nuevo estado
+APIJS -> BFF : PATCH /api/incidencias/{id}
+BFF -> BFF : Verificar token y rol Tecnico
+
+alt Estado solicitado es En proceso
+    BFF -> MSI : PATCH /incidencias/{id}/estado
+else Estado solicitado es Solucionado
+    BFF -> MSI : POST /incidencias/{id}/cierre (fotos antes y despues)
+end
+
+MSI -> BD : Consultar incidencia
+BD --> MSI : Datos y responsable asignado
+
+alt Tecnico es el responsable asignado
+    alt Estado solicitado es Solucionado
+        alt Ambas evidencias disponibles
+            MSI -> IMG : Subir fotos antes y despues
+            IMG --> MSI : URLs de las fotos
+            MSI -> BD : Guardar estado, evidencias e historial
+            BD --> MSI : Actualizacion confirmada
+            MSI --> BFF : Incidencia cerrada (Saga, paso 1)
+            opt El cierre incluye gasto de reparacion
+                BFF -> MSF : POST /gastos (paso 2)
+                alt Gasto registrado
+                    MSF --> BFF : Confirmacion
+                else Falla ms-finanzas
+                    MSF --> BFF : Error
+                    BFF -> MSI : POST /incidencias/{id}/reapertura (compensacion)
+                    MSI --> BFF : Incidencia reabierta
+                end
+            end
+        else Faltan evidencias
+            MSI --> BFF : Rechazar cierre
+        end
+    else Estado En proceso
+        MSI -> BD : Actualizar estado
+        BD --> MSI : Estado actualizado
+        MSI --> BFF : Confirmar actualizacion
+    end
+else Tecnico no autorizado
+    MSI --> BFF : Acceso denegado
+end
+
+BFF --> APIJS : Resultado de la operacion
+APIJS --> UI : Mostrar resultado
+UI --> Tecnico : Confirmar cambio o mostrar error
+
+@enduml

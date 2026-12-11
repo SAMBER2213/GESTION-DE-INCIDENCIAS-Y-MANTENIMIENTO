@@ -1,0 +1,36 @@
+@startuml
+title DS-12 - Consultar dashboard y estadisticas
+
+actor Administrador
+boundary "paginas/dashboard.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+participant "ms-finanzas" as MSF
+
+Administrador -> UI : Abrir dashboard
+UI -> APIJS : Solicitar estadisticas
+APIJS -> BFF : GET /api/dashboard
+BFF -> BFF : Verificar token y rol Administrador
+
+par Consultas en paralelo
+    BFF -> MSI : GET /estadisticas/incidencias
+    MSI --> BFF : Cantidad por tipo, zona y estado
+else
+    BFF -> MSI : GET /estadisticas/zonas
+    MSI --> BFF : Comparacion entre zonas
+else
+    BFF -> MSF : GET /presupuestos/{anio}/ejecucion
+    alt Presupuesto anual configurado
+        MSF --> BFF : Presupuesto, gasto acumulado y saldo
+    else Presupuesto no configurado
+        MSF --> BFF : Solo gasto acumulado
+    end
+end
+
+BFF -> BFF : Componer una sola respuesta
+BFF --> APIJS : Indicadores
+APIJS --> UI : Entregar estadisticas
+UI --> Administrador : Mostrar graficos y resumen
+
+@enduml

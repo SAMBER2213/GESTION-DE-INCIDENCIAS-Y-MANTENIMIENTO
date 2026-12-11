@@ -1,6 +1,6 @@
 # ADR-0010: Flujos distribuidos y compensación mediante patrón Saga orquestado
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-11-20
 
 ## Contexto
@@ -27,3 +27,15 @@ Implementar el **patrón Saga orquestado desde el `api-bff`**, con acciones de c
 - (+) Consistencia entre microservicios sin acoplar sus bases de datos ni usar bloqueos distribuidos.
 - (-) El `api-bff` asume más responsabilidad de manejo de errores y de timeouts, más delicada con los arranques lentos del plan gratuito de Render.
 - (-) Cada compensación debe ser idempotente para poder reintentarse sin efectos duplicados.
+
+## Flujos con compensación
+Cada flujo se ejecuta en pasos, en orden. Si un paso crítico falla, el `api-bff` deshace con una compensación los pasos que ya se hicieron.
+
+| Flujo | Diagramas | Paso 1 | Paso 2 | Si falla el paso 2 | Compensación |
+|-------|-----------|--------|--------|--------------------|--------------|
+| Asignar técnico con orden de servicio | `DS-03` y `DS-07` | Crear la orden en `ms-proveedores` | Actualizar la incidencia a *Asignada* en `ms-incidencias` | La incidencia no se actualiza | Cancelar la orden: `PUT /ordenes-servicio/{orden_id}/cancelacion` |
+| Cerrar incidencia y registrar el gasto | `DS-05` y `DS-11` | Cerrar la incidencia en `ms-incidencias` | Registrar el gasto en `ms-finanzas` | El gasto no se guarda | Reabrir la incidencia: `POST /incidencias/{id}/reapertura` |
+
+Fallos que no se compensan: si solo falla el aviso por `ms-comunicaciones`, no se deshace nada. Se reintenta después (consistencia eventual).
+
+Cada compensación es idempotente (repetirla no cambia el resultado): cancelar una orden ya cancelada o reabrir una incidencia ya abierta devuelve éxito sin cambios.

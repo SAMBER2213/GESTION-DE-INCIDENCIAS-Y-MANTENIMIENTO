@@ -1,0 +1,35 @@
+@startuml
+title DS-01 - Inicio de sesion y acceso por rol
+
+actor Usuario
+boundary "paginas/login.html" as UI
+participant "js/autenticacion.js" as Auth
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-usuarios" as MSU
+database "usuarios_db / MongoDB" as BD
+
+Usuario -> UI : Ingresar correo y contraseña
+UI -> Auth : Enviar credenciales
+Auth -> APIJS : Solicitar inicio de sesion
+APIJS -> BFF : POST /api/usuarios/login
+BFF -> MSU : POST /usuarios/login
+MSU -> BD : Buscar usuario por correo
+BD --> MSU : Datos del usuario
+
+alt Credenciales validas y usuario activo
+    MSU -> MSU : Verificar contraseña y emitir token
+    MSU --> BFF : Token y rol
+    BFF --> APIJS : Respuesta de autenticacion y rol
+    APIJS --> Auth : Inicio de sesion exitoso
+    Auth --> UI : Guardar estado de sesion
+    UI --> Usuario : Mostrar interfaz segun rol
+else Credenciales invalidas o usuario inactivo
+    MSU --> BFF : Error de autenticacion
+    BFF --> APIJS : 401 Inicio de sesion fallido
+    APIJS --> Auth : Inicio de sesion fallido
+    Auth --> UI : Mostrar mensaje de error
+    UI --> Usuario : Solicitar correccion
+end
+
+@enduml

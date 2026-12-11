@@ -1,0 +1,38 @@
+@startuml
+title DS-08 - Calificar proveedor y consultar historial
+
+actor Administrador
+boundary "paginas/proveedores.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-proveedores" as MSP
+database "proveedores (coleccion)" as Proveedores
+database "ordenes_servicio (coleccion)" as Ordenes
+
+Administrador -> UI : Abrir proveedor
+UI -> APIJS : Solicitar historial y calificacion
+APIJS -> BFF : GET /api/proveedores/{id}/historial
+BFF -> BFF : Verificar token y rol Administrador
+BFF -> MSP : GET /proveedores/{id}
+MSP -> Proveedores : Buscar datos del proveedor
+Proveedores --> MSP : Datos y calificaciones
+MSP -> Ordenes : Consultar ordenes relacionadas
+Ordenes --> MSP : Historial de ordenes
+MSP --> BFF : Datos e historial
+BFF --> APIJS : Datos e historial
+APIJS --> UI : Mostrar informacion
+UI --> Administrador : Ver historial y calificaciones
+
+opt Calificar proveedor
+    Administrador -> UI : Registrar calificacion
+    UI -> APIJS : Enviar puntuacion y observaciones
+    APIJS -> BFF : POST /api/proveedores/{id}/calificaciones
+    BFF -> MSP : POST /proveedores/{id}/calificaciones
+    MSP -> Proveedores : Agregar calificacion y recalcular promedio
+    Proveedores --> MSP : Confirmacion
+    MSP --> BFF : Resultado
+    BFF --> APIJS : Resultado
+    APIJS --> UI : Mostrar confirmacion
+end
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+title DS-06 - Gestionar proveedores
+
+actor Administrador
+boundary "paginas/proveedores.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-proveedores" as MSP
+database "proveedores_db / MongoDB" as BD
+
+Administrador -> UI : Crear, editar o consultar proveedor
+UI -> APIJS : Enviar operacion y datos
+APIJS -> BFF : Solicitud de proveedores
+BFF -> BFF : Verificar token y rol Administrador
+
+alt Crear proveedor
+    BFF -> MSP : POST /proveedores
+    MSP -> BD : Insertar proveedor
+else Editar o desactivar proveedor
+    BFF -> MSP : PUT /proveedores/{id}
+    MSP -> BD : Actualizar proveedor
+else Consultar proveedores
+    BFF -> MSP : GET /proveedores
+    MSP -> BD : Buscar proveedores
+end
+
+BD --> MSP : Resultado de operacion
+MSP --> BFF : Datos o confirmacion
+BFF --> APIJS : Respuesta
+APIJS --> UI : Mostrar resultado
+UI --> Administrador : Actualizar interfaz
+
+@enduml

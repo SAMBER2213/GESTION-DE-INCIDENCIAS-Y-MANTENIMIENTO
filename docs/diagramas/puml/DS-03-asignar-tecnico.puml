@@ -1,0 +1,52 @@
+@startuml
+title DS-03 - Asignar tecnico
+
+actor Administrador
+actor Tecnico
+boundary "paginas/incidencias.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-usuarios" as MSU
+participant "ms-proveedores" as MSP
+participant "ms-incidencias" as MSI
+database "incidencias_db / MongoDB" as BD
+participant "ms-comunicaciones" as MSC
+
+Administrador -> UI : Seleccionar incidencia y tecnico
+UI -> APIJS : Enviar asignacion
+APIJS -> BFF : PUT /api/incidencias/{id}/asignacion
+BFF -> BFF : Verificar token y rol Administrador
+BFF -> MSU : GET /usuarios/{tecnico_id}
+MSU --> BFF : Rol, estado y correo del tecnico
+
+alt Usuario con rol Tecnico y activo
+    opt La asignacion incluye orden de servicio (Saga, paso 1)
+        BFF -> MSP : POST /ordenes-servicio
+        MSP --> BFF : Orden creada (orden_id)
+    end
+    BFF -> MSI : PUT /incidencias/{id}/asignacion (paso 2)
+    alt Incidencia no solucionada
+        MSI -> BD : Actualizar responsable y registrar en el historial
+        BD --> MSI : Incidencia actualizada
+        MSI --> BFF : Confirmacion
+        BFF --> APIJS : 200 Asignacion confirmada
+        APIJS --> UI : Mostrar confirmacion
+        UI --> Administrador : Asignacion completada
+        BFF ->> MSC : POST /notificaciones (sin esperar respuesta)
+        MSC -> Tecnico : Enviar aviso de asignacion
+        note right of MSC : Si el aviso falla no se revierte nada (fallo no critico)
+    else Incidencia ya solucionada
+        MSI --> BFF : Error de estado
+        opt Se creo una orden en el paso 1
+            BFF -> MSP : PUT /ordenes-servicio/{orden_id}/cancelacion (compensacion)
+            MSP --> BFF : Orden cancelada
+        end
+        BFF --> APIJS : 409 No se puede asignar
+        APIJS --> UI : Mostrar error
+    end
+else Tecnico invalido o inactivo
+    BFF --> APIJS : 422 Tecnico no valido
+    APIJS --> UI : Mostrar error
+end
+
+@enduml

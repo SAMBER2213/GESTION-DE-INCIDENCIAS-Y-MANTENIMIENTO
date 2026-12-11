@@ -1,0 +1,45 @@
+@startuml
+title DS-02 - Registrar incidencia
+
+actor Residente
+boundary "paginas/incidencias.html" as UI
+participant "js/api.js" as APIJS
+control "api-bff" as BFF
+participant "ms-incidencias" as MSI
+database "incidencias_db / MongoDB" as BD
+participant "Servicio de imagenes" as IMG
+participant "ms-usuarios" as MSU
+participant "ms-comunicaciones" as MSC
+
+Residente -> UI : Completar datos y adjuntar fotos
+UI -> APIJS : Enviar reporte
+APIJS -> BFF : POST /api/incidencias
+BFF -> BFF : Verificar token y rol Residente
+
+alt Rol autorizado
+    BFF -> MSI : POST /incidencias (datos y fotos)
+    MSI -> MSI : Validar datos
+    alt Datos validos
+        MSI -> IMG : Subir fotos
+        IMG --> MSI : URLs de las fotos
+        MSI -> BD : Guardar incidencia
+        BD --> MSI : Incidencia creada
+        MSI --> BFF : Confirmacion e identificador
+        BFF --> APIJS : 201 Reporte registrado
+        APIJS --> UI : Mostrar resultado
+        UI --> Residente : Reporte registrado
+        BFF -> MSU : GET /usuarios?rol=Administrador
+        MSU --> BFF : Correos de administradores
+        BFF ->> MSC : POST /notificaciones (sin esperar respuesta)
+    else Datos invalidos
+        MSI --> BFF : Errores de validacion
+        BFF --> APIJS : 400 Errores de validacion
+        APIJS --> UI : Mostrar errores
+        UI --> Residente : Corregir formulario
+    end
+else Rol no autorizado
+    BFF --> APIJS : 403 Acceso denegado
+    APIJS --> UI : Mostrar error de permisos
+end
+
+@enduml
