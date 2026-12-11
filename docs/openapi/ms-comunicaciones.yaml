@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: 'ms-comunicaciones: Comunicacion y Avisos'
+  version: 0.1.0
+  description: 'Avisos a la comunidad y notificaciones por correo. Base logica: comunicaciones_db.
+
+
+    Estado de cada operacion (campo x-estado): implementado = ya existe en el codigo del repositorio;
+    esqueleto = existe una version basica (listar, ver por id, crear) que debe completarse con las reglas
+    de negocio; planificado = solo documentado, falta construirlo.'
+servers:
+- url: http://localhost:3005
+  description: Directo, en desarrollo
+- url: http://localhost:9080/ms-comunicaciones
+  description: Por Traefik, en desarrollo
+tags:
+- name: Salud
+  description: Convenciones /ping y /health
+- name: Avisos
+  description: Avisos de la comunidad
+- name: Notificaciones
+  description: Correos de las acciones
+paths:
+  /ping:
+    get:
+      summary: Comprobacion rapida de que el servicio responde
+      tags:
+      - Salud
+      operationId: ping
+      responses:
+        '200':
+          description: El servicio responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ping'
+      x-operacion: Convencion /ping
+      x-estado: implementado
+  /health:
+    get:
+      summary: Comprobacion profunda con la base de datos
+      tags:
+      - Salud
+      operationId: health
+      responses:
+        '200':
+          description: Servicio y base de datos en buen estado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+        '503':
+          description: La base de datos no responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+      x-operacion: Convencion /health
+      x-estado: implementado
+  /avisos:
+    get:
+      summary: Consultar avisos
+      tags: &id001
+      - Avisos
+      description: 'Rol autorizado: Todos.'
+      operationId: listarAvisos
+      parameters:
+      - name: vigencia
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - vigentes
+          - anteriores
+          - todos
+        description: Por defecto vigentes
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limite
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Lista de avisos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aviso'
+      x-operacion: Q-10 (RF-19)
+      x-estado: esqueleto
+    post:
+      summary: Publicar aviso
+      tags: *id001
+      description: 'Envia un correo masivo a los residentes activos.
+
+
+        Rol autorizado: Administrador.'
+      operationId: publicarAviso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo: &id002
+                  type: string
+                contenido: *id002
+                fecha_inicio: &id003
+                  type: string
+                  format: date
+                fecha_fin: *id003
+              required:
+              - titulo
+              - contenido
+      responses:
+        '201':
+          description: Aviso publicado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  aviso_id: *id002
+                  cantidad_residentes_notificados:
+                    type: integer
+        '400': &id004
+          description: Datos invalidos o faltantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-operacion: A-15 (RF-17, RF-18)
+      x-estado: esqueleto
+  /avisos/{aviso_id}:
+    get:
+      summary: Consultar un aviso
+      tags: *id001
+      operationId: obtenerAviso
+      parameters:
+      - name: aviso_id
+        in: path
+        required: true
+        schema: *id002
+        description: Identificador
+      responses:
+        '200':
+          description: Aviso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aviso'
+        '404':
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-operacion: Apoyo a Q-10
+      x-estado: esqueleto
+  /notificaciones:
+    post:
+      summary: Enviar notificacion
+      tags:
+      - Notificaciones
+      description: 'Si el envio falla no se revierte nada: es un fallo no critico (ADR-0010).
+
+
+        Rol autorizado: api-bff (interno).'
+      operationId: enviarNotificacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                destinatario_id: *id002
+                correo:
+                  type: string
+                  format: email
+                asunto: *id002
+                mensaje: *id002
+              required:
+              - correo
+              - asunto
+              - mensaje
+      responses:
+        '202':
+          description: Notificacion aceptada. Se envia sin bloquear la operacion principal
+        '400': *id004
+      x-operacion: Notificaciones (C-18, C-19, C-20)
+      x-estado: planificado
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: *id002
+        campos:
+          type: array
+          items: *id002
+      required:
+      - error
+    Ping:
+      type: object
+      properties:
+        servicio: *id002
+        estado:
+          type: string
+          enum:
+          - ok
+    Salud:
+      type: object
+      properties:
+        servicio: *id002
+        estado:
+          type: string
+          enum:
+          - ok
+          - error
+        baseDeDatos: *id002
+        fecha: &id005
+          type: string
+          format: date-time
+    Mensaje:
+      type: object
+      properties:
+        mensaje: *id002
+    Aviso:
+      type: object
+      properties:
+        aviso_id: *id002
+        titulo: *id002
+        contenido: *id002
+        fecha_publicacion: *id005
+        fecha_inicio: *id003
+        fecha_fin: *id003
+        publicado_por: *id002
+  securitySchemes:
+    claveInterna:
+      type: apiKey
+      in: header
+      name: x-clave-interna
+      description: 'Solo se exige si la variable CLAVE_INTERNA esta definida (ADR-0013). Los endpoints
+        son internos: solo los llama api-bff.'
+security:
+- claveInterna: []
+- {}
