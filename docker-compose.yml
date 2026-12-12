@@ -37,6 +37,7 @@ services:
     build: ./services/api-bff
     environment:
       PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:-secreto-de-desarrollo-cambiar}
       CLAVE_INTERNA: ${CLAVE_INTERNA:-}
     volumes:
       - ./frontend:/app/public:ro
@@ -69,6 +70,7 @@ services:
     build: ./services/ms-usuarios
     environment:
       PORT: "3001"
+      JWT_SECRET: ${JWT_SECRET:-secreto-de-desarrollo-cambiar}
       MONGODB_URI: mongodb://mongo:27017/usuarios_db
       CLAVE_INTERNA: ${CLAVE_INTERNA:-}
     depends_on:

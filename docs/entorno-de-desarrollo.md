@@ -11,7 +11,7 @@ docker --version
 docker compose version
 ```
 
-Recomendado: Visual Studio Code con las extensiones *Docker*, *Dev Containers* y *REST Client*. En Windows se trabaja desde una terminal de WSL (Ubuntu) con Docker Desktop.
+Recomendado: Visual Studio Code con las extensiones *Docker* y *Dev Containers*, e [Insomnia](https://insomnia.rest) para probar la API. En Windows se trabaja desde una terminal de WSL (Ubuntu) con Docker Desktop.
 
 ## Repositorios
 
@@ -57,16 +57,25 @@ Prueba automática de todos los endpoints a través del proxy:
 make probar
 ```
 
-Pruebas manuales, una por una, con el archivo [`api.http`](../api.http) y la extensión REST Client, o con `curl`:
+Pruebas manuales, una por una, con Insomnia, importando [`insomnia.json`](../insomnia.json), o con `curl`:
 
 ```bash
 curl http://localhost:9080/api/health
-curl http://localhost:9080/api/resumen
 curl http://localhost:9080/ms-incidencias/incidencias
 curl http://localhost:9080/ms-comunicaciones/avisos
 ```
 
-Todo servicio responde `GET /ping` (está vivo) y `GET /health` (además verifica su base de datos). `GET /api/resumen` es un ejemplo de lectura compuesta: `api-bff` junta datos de `ms-incidencias`, `ms-finanzas` y `ms-comunicaciones`, que no se llaman entre sí.
+Todo servicio responde `GET /ping` (está vivo) y `GET /health` (además verifica su base de datos). `GET /api/resumen` (exige iniciar sesión) es un ejemplo de lectura compuesta: `api-bff` junta datos de `ms-incidencias`, `ms-finanzas` y `ms-comunicaciones`, que no se llaman entre sí.
+
+## Usuarios de ejemplo
+
+| Correo | Rol |
+|--------|-----|
+| `ana@ejemplo.com`, `carlos@ejemplo.com` | Residente |
+| `luis@ejemplo.com`, `sofia@ejemplo.com` | Tecnico |
+| `marta@ejemplo.com` | Administrador |
+
+Todos usan la contraseña de desarrollo `Demo1234`. Si ya había datos de una versión anterior, hay que borrarlos (`make limpiar` o `docker compose down -v`) para que se carguen.
 
 ## Datos
 
@@ -114,7 +123,7 @@ docker compose down
 
 ## Variables de entorno
 
-Cada servicio incluye un `.env.example` con las variables que usa. Los archivos `.env` reales no se suben al repositorio. Para pedir una clave interna a los microservicios (ADR-0013), se define `CLAVE_INTERNA` en un archivo `.env` en la raíz; si se deja vacía, los servicios no exigen clave (solo para desarrollo local).
+Cada servicio incluye un `.env.example` con las variables que usa. Los archivos `.env` reales no se suben al repositorio. Para pedir una clave interna a los microservicios (ADR-0013), se define `CLAVE_INTERNA` en un archivo `.env` en la raíz. `JWT_SECRET` (firma del token de sesión) se define ahí mismo; si falta se usa un valor de desarrollo. Sobre la clave interna: Si se deja vacía, los servicios no exigen clave (solo para desarrollo local).
 
 ## Flujo de trabajo en equipo
 
@@ -159,7 +168,7 @@ Capturas del entorno funcionando, en [`docs/evidencias/`](evidencias/):
 | `02-contenedores.png` | Los nueve contenedores en estado `healthy` |
 | `03-make-probar.png` | La prueba automática con todos los endpoints en OK |
 | `04-traefik-panel.png` | El panel de Traefik con las rutas de los servicios |
-| `05-rest-client.png` | Una petición probada con REST Client |
+| `05-insomnia.png` | Una petición probada con Insomnia |
 | `06-api-health.png` | La salud de todos los microservicios en `api-bff` |
 | `07-api-resumen.png` | La lectura compuesta de tres microservicios |
 | `08-mongo-datos.png` | Los datos de ejemplo dentro de MongoDB |
