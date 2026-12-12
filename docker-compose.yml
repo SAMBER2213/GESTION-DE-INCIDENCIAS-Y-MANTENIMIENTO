@@ -125,7 +125,7 @@ services:
       mongo:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/ping')"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/ping')\" || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -149,7 +149,7 @@ services:
       mongo:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3004/ping')"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:3004/ping')\" || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -173,7 +173,7 @@ services:
       mongo:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3005/ping')"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:3005/ping')\"|| exit 1"]
       interval: 10s
       timeout: 3s
       retries: 5
