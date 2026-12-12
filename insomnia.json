@@ -1,0 +1,267 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "resources": [
+    {
+      "_id": "wrk_incidencias",
+      "_type": "workspace",
+      "parentId": null,
+      "scope": "collection",
+      "name": "Gestion de Incidencias (organizada)"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_incidencias",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:9080",
+        "token_admin": "{% response 'body', 'req_login_admin', 'b64::JC50b2tlbg==::46b', 'no-history', 60 %}",
+        "token_residente": "{% response 'body', 'req_login_residente', 'b64::JC50b2tlbg==::46b', 'no-history', 60 %}",
+        "usuario_id": "{% response 'body', 'req_crear', 'b64::JC51c3VhcmlvX2lk::46b', 'never', 60 %}"
+      }
+    },
+    {
+      "_id": "fld_f1",
+      "_type": "request_group",
+      "parentId": "wrk_incidencias",
+      "name": "Fase 1: sesion y usuarios",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_errores",
+      "_type": "request_group",
+      "parentId": "wrk_incidencias",
+      "name": "Seguridad y errores",
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_login_admin",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Login",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"correo\": \"marta@ejemplo.com\",\n  \"contrasena\": \"Demo1234\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_sin_sesion",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Obtener Usuarios",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/usuarios",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_listar",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Listar tecnicos activos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/usuarios?rol=Tecnico&activo=true&pagina=1&limite=20",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_crear",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Crear usuario",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/usuarios",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nombre\": \"Pedro Paz\",\n  \"correo\": \"pedro@ejemplo.com\",\n  \"contrasena_inicial\": \"Clave12345\",\n  \"rol\": \"Residente\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_editar",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Update User",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/usuarios/{{ _.usuario_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"rol\": \"Tecnico\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_desactivar",
+      "_type": "request",
+      "parentId": "fld_f1",
+      "name": "Desactivar usuario",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/usuarios/{{ _.usuario_id }}/desactivar",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_login_residente",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Login residente (200)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"correo\": \"ana@ejemplo.com\",\n  \"contrasena\": \"Demo1234\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_clave_mala",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Clave equivocada (401)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"correo\": \"ana@ejemplo.com\",\n  \"contrasena\": \"incorrecta1\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_sin_token",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Sin sesion (401)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/usuarios",
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_residente",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Sin permiso: residente (403)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/usuarios",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_residente }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_repetido",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Correo repetido (409)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/usuarios",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nombre\": \"Ana Repetida\",\n  \"correo\": \"ana@ejemplo.com\",\n  \"contrasena_inicial\": \"Clave12345\",\n  \"rol\": \"Residente\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_propio",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Desactivarse a si misma (409)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/usuarios/64f000000000000000000003/desactivar",
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}"
+      },
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_health",
+      "_type": "request",
+      "parentId": "fld_errores",
+      "name": "Salud de los servicios (200)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/health",
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 7
+    }
+  ]
+}
